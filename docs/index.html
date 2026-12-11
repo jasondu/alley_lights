@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>雨巷灯光</title>
-  <script type="module" crossorigin src="./assets/index-Bw5ilqpV.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CBzv9EaO.css">
+  <script type="module" crossorigin src="./assets/index-B3wP-56o.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CZ1hp8ch.css">
 </head>
 <body>
   <main id="scene" aria-label="雨夜巷子"></main>
@@ -19,7 +19,11 @@
         <button id="sequence" type="button">依次点亮</button>
         <button id="reset" type="button">恢复原样</button>
       </div>
-    </fieldset>
+    <div class="weather">
+        <label><input id="orb" type="checkbox"> 光球</label><input id="orbColor" aria-label="光球颜色" type="color" value="#ffa05c">
+        <label for="rain">雨量</label><input id="rain" type="range" min="0" max="1" step=".01" value="0">
+        <label for="fog">雾浓度</label><input id="fog" type="range" min="0" max="1" step=".01" value="0">
+      </div></fieldset>
     <p id="status" role="status">正在加载…</p>
   </section>
 </body>
