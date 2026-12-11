@@ -97,6 +97,64 @@ async function readPixels(path: string, packed: boolean) {
   return result;
 }
 
+function openCanvas2D(images: DataTexture[]) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { alpha: false });
+  if (!context) throw new Error('Canvas 2D is unavailable');
+  const output = context.createImageData(width, height);
+  const [original, ...packedLayers] = images.map(image => image.image.data as Uint8Array);
+  const linearBytes = Float32Array.from({ length: 256 }, (_, byte) => {
+    const s = byte / 255;
+    return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+  });
+  const srgbBytes = Uint8ClampedArray.from({ length: 65536 }, (_, position) => {
+    const l = position / 65535;
+    return Math.round(255 * (l <= .0031308 ? 12.92 * l : 1.055 * l ** (1 / 2.4) - .055));
+  });
+  const rowSize = width * 4;
+  const layers = packedLayers.map(packed => {
+    const unpacked = new Uint16Array(original.length);
+    for (let y = 0; y < height; y++) {
+      const row = y * rowSize;
+      for (let x = 0; x < rowSize; x++) {
+        unpacked[row + x] = 256 * packed[2 * row + x] + packed[2 * row + rowSize + x];
+      }
+    }
+    return unpacked;
+  });
+  const draw = () => {
+    const changes = weights.flatMap((weight, i) => weight.value === 1 ? [] :
+      [{ delta: weight.value - 1, layer: layers[i] }]);
+    if (changes.length === 0) {
+      output.data.set(original);
+    } else {
+      for (let i = 0; i < original.length; i += 4) {
+        for (let channel = i; channel < i + 3; channel++) {
+          let linear = linearBytes[original[channel]];
+          let added = 0;
+          for (const { delta, layer } of changes) {
+            const amount = delta * layer[channel] / 65535;
+            if (delta < 0) linear += amount;
+            else added += amount;
+          }
+          linear = Math.max(linear, 0);
+          if (added > 0) {
+            const capped = Math.min(linear, .999999);
+            const hdr = .97 * capped / (1 - capped) + added;
+            linear = hdr / (hdr + .97);
+          }
+          output.data[channel] = srgbBytes[Math.round(linear * 65535)];
+        }
+        output.data[i + 3] = 255;
+      }
+    }
+    context.putImageData(output, 0, 0);
+  };
+  return { canvas, draw };
+}
+
 async function init() {
   const images = await Promise.all([
     readPixels('Image/01.webp', false),
@@ -145,36 +203,45 @@ async function init() {
   const forceWebGL = new URLSearchParams(location.search).get('renderer') === 'webgl';
   const adapter = forceWebGL ? null : await navigator.gpu?.requestAdapter().catch(() => null);
   // Software-only WebGPU adapters can lose the graphics device during rendering.
-  if (!adapter || adapter.info?.isFallbackAdapter) {
-    renderer = await open(true);
-  } else {
-    try {
-      renderer = await open(false);
-    } catch (error) {
-      console.warn('WebGPU initialization failed, trying WebGL 2:', error);
+  let draw: () => void;
+  const mount = (canvas: HTMLCanvasElement, update: () => void) => {
+    canvas.setAttribute('aria-label', '雨の路地の照明プレビュー');
+    container.replaceChildren(canvas);
+    draw = update;
+    draw();
+  };
+  const mountCpu = () => {
+    const cpu = openCanvas2D(images);
+    mount(cpu.canvas, cpu.draw);
+  };
+  try {
+    if (adapter && !adapter.info?.isFallbackAdapter) {
+      try {
+        renderer = await open(false);
+      } catch (error) {
+        console.warn('WebGPU initialization failed, trying WebGL 2:', error);
+        renderer = await open(true);
+      }
+    } else {
       renderer = await open(true);
     }
+    mount(renderer.domElement, () => renderer.render(scene, camera));
+    renderer.onDeviceLost = async () => {
+      try {
+        renderer = await open(true);
+        mount(renderer.domElement, () => renderer.render(scene, camera));
+      } catch {
+        mountCpu();
+      }
+    };
+  } catch {
+    mountCpu();
   }
-  renderer.domElement.setAttribute('aria-label', '雨の路地の照明プレビュー');
-  container.append(renderer.domElement);
-  renderer.render(scene, camera);
-  renderer.onDeviceLost = async () => {
-    try {
-      const fallback = await open(true);
-      fallback.domElement.setAttribute('aria-label', '雨の路地の照明プレビュー');
-      renderer.domElement.replaceWith(fallback.domElement);
-      renderer = fallback;
-    } catch (error) {
-      console.error(error);
-      controls.disabled = true;
-      status.textContent = '描画機能を復旧できませんでした。';
-    }
-  };
   let frame = 0;
   render = () => {
     if (!frame) frame = requestAnimationFrame(() => {
       frame = 0;
-      renderer.render(scene, camera);
+      draw();
     });
   };
   controls.disabled = false;
