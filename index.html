@@ -17,7 +17,11 @@
         <button id="sequence" type="button">依次点亮</button>
         <button id="reset" type="button">恢复原样</button>
       </div>
-    </fieldset>
+    <div class="weather">
+        <label><input id="orb" type="checkbox"> 光球</label><input id="orbColor" aria-label="光球颜色" type="color" value="#ffa05c">
+        <label for="rain">雨量</label><input id="rain" type="range" min="0" max="1" step=".01" value="0">
+        <label for="fog">雾浓度</label><input id="fog" type="range" min="0" max="1" step=".01" value="0">
+      </div></fieldset>
     <p id="status" role="status">正在加载…</p>
   </section>
   <script type="module" src="/src/main.ts"></script>
