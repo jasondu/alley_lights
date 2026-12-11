@@ -1,0 +1,4 @@
+numpy>=2
+pillow>=11
+scipy>=1.15
+scikit-image==0.26.0

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rain Alley Relight</title>
+</head>
+<body>
+  <main id="scene" aria-label="雨の路地"></main>
+  <section class="panel" aria-labelledby="title">
+    <h1 id="title">Rain Alley Relight</h1>
+    <fieldset id="controls" disabled>
+      <legend class="sr-only">照明</legend>
+      <div id="sliders"></div>
+      <div class="actions">
+        <button id="off" type="button">全部消す</button>
+        <button id="sequence" type="button">順に点ける</button>
+        <button id="reset" type="button">元に戻す</button>
+      </div>
+    </fieldset>
+    <p id="status" role="status">読み込み中…</p>
+  </section>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
