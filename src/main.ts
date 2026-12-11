@@ -15,6 +15,14 @@ const sliders = document.querySelector<HTMLDivElement>('#sliders')!;
 const controls = document.querySelector<HTMLFieldSetElement>('#controls')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
 const container = document.querySelector<HTMLElement>('#scene')!;
+const orbColor = document.querySelector<HTMLInputElement>('#orbColor')!;
+function syncSwatch() {
+  orbColor.parentElement!.style.setProperty('--orb-color', orbColor.value);
+}
+orbColor.addEventListener('input', syncSwatch);
+orbColor.addEventListener('change', syncSwatch);
+syncSwatch();
+
 let renderer: WebGPURenderer;
 let render = () => {};
 let sequenceTimer: number | undefined;
@@ -253,5 +261,6 @@ async function init() {
 
 init().catch((error: unknown) => {
   console.error(error);
+  document.querySelector<HTMLDetailsElement>('#panel')!.open = true;
   status.textContent = '无法加载照片或初始化画面。';
 });
