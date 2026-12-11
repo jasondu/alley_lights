@@ -10,7 +10,7 @@ import './style.css';
 const width = 1536;
 const height = 864;
 const lamps = ['烟草店招牌', '裸灯泡', '自动售货机', '二楼窗户', '巷中路灯', '远处路灯'];
-const weights = lamps.map(() => uniform(1));
+const weights = lamps.map(() => uniform(0));
 const sliders = document.querySelector<HTMLDivElement>('#sliders')!;
 const controls = document.querySelector<HTMLFieldSetElement>('#controls')!;
 const status = document.querySelector<HTMLParagraphElement>('#status')!;
@@ -22,6 +22,14 @@ function syncSwatch() {
 orbColor.addEventListener('input', syncSwatch);
 orbColor.addEventListener('change', syncSwatch);
 syncSwatch();
+
+const panel = document.querySelector<HTMLDetailsElement>('#panel')!;
+const portrait = window.matchMedia('(orientation: portrait)');
+function positionPanel() {
+  panel.open = portrait.matches;
+}
+positionPanel();
+portrait.addEventListener('change', positionPanel);
 
 let renderer: WebGPURenderer;
 let render = () => {};
@@ -38,11 +46,12 @@ const inputs = lamps.map((lamp, i) => {
   input.min = '0';
   input.max = '1';
   input.step = '.01';
-  input.value = '1';
+  input.value = '0';
   label.htmlFor = input.id;
   label.textContent = lamp;
   output.htmlFor.add(input.id);
-  output.value = '100%';
+  output.value = '0%';
+  input.addEventListener('pointerdown', () => clearTimeout(sequenceTimer));
   input.addEventListener('input', () => {
     clearTimeout(sequenceTimer);
     setLamp(i, input.valueAsNumber);
@@ -71,7 +80,7 @@ document.querySelector('#reset')!.addEventListener('click', () => {
   clearTimeout(sequenceTimer);
   setAll(1);
 });
-document.querySelector('#sequence')!.addEventListener('click', () => {
+function playSequence() {
   clearTimeout(sequenceTimer);
   setAll(0);
   const light = (i: number) => {
@@ -79,7 +88,8 @@ document.querySelector('#sequence')!.addEventListener('click', () => {
     if (i + 1 < lamps.length) sequenceTimer = window.setTimeout(() => light(i + 1), 400);
   };
   sequenceTimer = window.setTimeout(() => light(0), 400);
-});
+}
+document.querySelector('#sequence')!.addEventListener('click', playSequence);
 
 async function readPixels(path: string, packed: boolean) {
   const response = await fetch(import.meta.env.BASE_URL + path);
@@ -257,6 +267,7 @@ async function init() {
   };
   controls.disabled = false;
   status.textContent = '';
+  playSequence();
 }
 
 init().catch((error: unknown) => {
