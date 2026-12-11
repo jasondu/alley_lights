@@ -1,3 +1,4 @@
+import { weather } from './weather';
 import {
   WebGPURenderer, MeshBasicNodeMaterial, DataTexture, Mesh, PlaneGeometry,
   Scene, OrthographicCamera, RGBAFormat, UnsignedByteType,
@@ -237,11 +238,13 @@ async function init() {
   } catch {
     mountCpu();
   }
+  const updateWeather = await weather(images, () => weights.map(w => w.value));
   let frame = 0;
   render = () => {
     if (!frame) frame = requestAnimationFrame(() => {
       frame = 0;
       draw();
+      updateWeather();
     });
   };
   controls.disabled = false;

@@ -37,3 +37,10 @@ button:disabled { cursor: default; }
   .panel { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; }
   #scene { bottom: min(275px, 42dvh); }
 }
+
+#scene .atmosphere { position:absolute; inset:0; touch-action:none }
+#scene .atmosphere[hidden] {display:none}
+.weather {display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px;font-size:12px;margin-top:14px;border-top:1px solid #ffffff29;padding-top:10px}
+.weather input[type=checkbox],.weather input[type=color] {width:auto}
+.weather input[type=color] {width:38px;height:24px;justify-self:end}
+.panel {max-height:94dvh;overflow:auto}
