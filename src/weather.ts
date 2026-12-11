@@ -229,6 +229,13 @@ export async function weather(images:DataTexture[], levels:()=>number[]) {
       const left=hit.x-rx-1,top=hit.y-ry-1,w=2*rx+2,h=2*ry+2;
       fx.drawImage(still.canvas,left*2,(top-1.2)*2,w*2,h*2,left,top,w,h);
       fx.restore();
+      // A narrow sky reflection on the near edge makes impacts visible even
+      // where the pavement has too little texture for the refraction to show.
+      fx.beginPath();
+      fx.ellipse(hit.x, hit.y, rx, ry, 0, .15*Math.PI, .85*Math.PI);
+      fx.strokeStyle = 'rgba(160,180,196,' + .17*opacity + ')';
+      fx.lineWidth = .55;
+      fx.stroke();
     }
   }
 
@@ -249,7 +256,10 @@ export async function weather(images:DataTexture[], levels:()=>number[]) {
       const edgeFade=clamp((depth[sample(x,y)]-d.z)/.55);
       if(!edgeFade)continue;
       const px=(x-W/2)*d.z/F,py=(H/2-y)*d.z/F,vl=Math.hypot(px,py,d.z);
-      let power=0, warmPower=0;
+      // Ambient skylight illuminates the free-falling field even when every
+      // local lamp is off. Extra samples around a lamp carry only its lighting.
+      const skylight = d.anchorX === undefined ? .24 / (1 + d.z / 18) : 0;
+      let power=skylight, warmPower=0;
       for(let k=0;k<6;k++){
         if(!weights[k])continue;
         const pos=lamps[k],dx=px-pos[0],dy=py-pos[1],dz=d.z-pos[2];
