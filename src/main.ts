@@ -8,7 +8,7 @@ import './style.css';
 
 const width = 1536;
 const height = 864;
-const lamps = ['たばこ看板', '裸電球', '自販機', '二階の窓', '街灯', '遠くの街灯'];
+const lamps = ['烟草店招牌', '裸灯泡', '自动售货机', '二楼窗户', '巷中路灯', '远处路灯'];
 const weights = lamps.map(() => uniform(1));
 const sliders = document.querySelector<HTMLDivElement>('#sliders')!;
 const controls = document.querySelector<HTMLFieldSetElement>('#controls')!;
@@ -205,7 +205,7 @@ async function init() {
   // Software-only WebGPU adapters can lose the graphics device during rendering.
   let draw: () => void;
   const mount = (canvas: HTMLCanvasElement, update: () => void) => {
-    canvas.setAttribute('aria-label', '雨の路地の照明プレビュー');
+    canvas.setAttribute('aria-label', '雨夜巷子灯光预览');
     container.replaceChildren(canvas);
     draw = update;
     draw();
@@ -250,5 +250,5 @@ async function init() {
 
 init().catch((error: unknown) => {
   console.error(error);
-  status.textContent = '画像または描画機能を読み込めませんでした。';
+  status.textContent = '无法加载照片或初始化画面。';
 });
